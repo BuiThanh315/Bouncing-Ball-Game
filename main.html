@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<style>
+    #gameArea{
+        background: aquamarine;
+        border: 3px solid black;
+    }
+    body{
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        margin: 0;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+    }
+</style>
+<body>
+    <canvas id="gameArea" width="500" height="450"></canvas>
+    <button id="start" onclick="startGame()">Bắt đầu</button>
+</body>
+</html>
+<script src="ball.js"></script>
+<script src="crossBar.js"></script>
+<script>
+    let createImage = document.getElementById("gameArea").getContext("2d");
+    let canvas = document.getElementById("gameArea");
+    let newBall;
+    let newCrossBar;
+    let animationID;
+    let gamePlay = false;
+    let keys = {
+        ArrowLeft : false,
+        ArrowRight : false
+    }
+
+    function initGame(){
+        newBall = new Ball(250,225,7.5,7);
+        newCrossBar = new CrossBar(200, 375, 100, 15, 5);
+        gamePlay = true;
+    }
+
+    window.addEventListener("keydown", (e) => {
+        if (e.key in keys) keys[e.key] = true;
+    });
+    window.addEventListener("keyup", (e) => {
+        if (e.key in keys) keys[e.key] = false;
+    })
+
+    function animation(){
+        if (!gamePlay) return;
+
+        createImage.clearRect(0, 0, canvas.width, canvas.height);
+        let gameOver = newBall.moveBall(canvas.width, canvas.height,newCrossBar);
+        if (keys.ArrowLeft){
+            newCrossBar.moveLeft();
+        }
+        if (keys.ArrowRight){
+            newCrossBar.moveRight(canvas.width);
+        }
+
+        newCrossBar.drawC(createImage);
+        newBall.drawB(createImage);
+
+        if (gameOver){
+            gamePlay = false;
+            alert("Game Over!!!");
+        } else {
+            animationID = requestAnimationFrame(animation);
+        }
+    }
+
+    function startGame(){
+        if (animationID){
+            cancelAnimationFrame(animationID);
+        }
+        initGame();
+        animation();
+    }
+
+    initGame();
+    gamePlay = false;
+    newCrossBar.drawC(createImage);
+    newBall.drawB(createImage);
+</script>
